@@ -17,9 +17,9 @@ export async function hitRateLimit(key, limit, windowSeconds) {
   const { rows } = await pool.query(
     `INSERT INTO rate_limits (key, count, window_started_at) VALUES ($1, 1, now())
      ON CONFLICT (key) DO UPDATE SET
-       count = CASE WHEN rate_limits.window_started_at < now() - ($3 * interval '1 second') THEN 1 ELSE rate_limits.count + 1 END,
-       window_started_at = CASE WHEN rate_limits.window_started_at < now() - ($3 * interval '1 second') THEN now() ELSE rate_limits.window_started_at END
-     RETURNING count`, [key, limit, windowSeconds]
+     count = CASE WHEN rate_limits.window_started_at < now() - ($2::int * interval '1 second') THEN 1 ELSE rate_limits.count + 1 END,
+       window_started_at = CASE WHEN rate_limits.window_started_at < now() - ($2::int * interval '1 second') THEN now() ELSE rate_limits.window_started_at END
+     RETURNING count`, [key, windowSeconds]
   );
   return rows[0].count <= limit;
 }
